@@ -10,7 +10,7 @@ end
 ForeverTrinketStyle = S
 local base = ForeverTrinketMenuEventFrame
 local defaults = { font = expressway and "expressway" or "friz", fontSize = 14, barGap = 4, listGap = 4,
-    useGlobalFont = true, hideTooltips = true, hideAnimation = true }
+    useGlobalFont = true, hideTooltips = true, hideAnimation = true, disablePopup = false }
 S.fontNames = { expressway = "Expressway", friz = "Friz Quadrata", arial = "Arial Narrow" }
 S.fontOrder = { "expressway", "friz", "arial" }
 if not expressway then
@@ -25,6 +25,14 @@ function S.Get(key)
     local db = TrinketMenuDB and TrinketMenuDB.extendedStyle
     if type(db) == "table" and db[key] ~= nil then return db[key] end
     return defaults[key]
+end
+
+local function HideDisabledPopup()
+    local menu = base.itemMenu
+    if menu and (menu.slotID == 13 or menu.slotID == 14) and S.Get("disablePopup") then
+        menu:Hide()
+        return true
+    end
 end
 
 function S.Set(key, value)
@@ -141,33 +149,17 @@ function S.StyleButton(button)
     end
 end
 
-local function StyleFrame(frame)
-    if not frame or not frame.SetBackdrop then return end
-    frame:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = Pixel(frame),
-        insets = { left = 0, right = 0, top = 0, bottom = 0 } })
-    frame:SetBackdropColor(0.04, 0.04, 0.04, 0.9)
-    frame:SetBackdropBorderColor(0, 0, 0, 1)
-    -- The source's border-hiding option explicitly hides these regions.
-    for _, key in ipairs({ "TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "TopLeftCorner",
-        "TopRightCorner", "BottomLeftCorner", "BottomRightCorner", "Center" }) do
-        if frame[key] then frame[key]:Show() end
-    end
-end
-
 function S.StyleAll()
     if not S.ready then return end
     if InCombat() then S.pending = true; return end
     base:ForEachSlotButton(function(_, button) S.StyleButton(button) end)
-    for _, key in ipairs({ "window", "gearFrame", "itemMenu", "pinned", "pinnedGear" }) do
+    for _, key in ipairs({ "itemMenu", "pinned", "pinnedGear" }) do
         local frame = base[key]
         if frame then
-            StyleFrame(frame)
             for _, button in pairs(frame.buttons or {}) do S.StyleButton(button) end
         end
     end
     for _, frame in pairs(base.combatLists or {}) do
-        StyleFrame(frame)
         for _, button in ipairs(frame.buttons or {}) do S.StyleButton(button) end
     end
 end
@@ -181,7 +173,11 @@ function S.LayoutBar()
         if button and button:IsShown() then buttons[#buttons + 1] = button end
     end
     if #buttons == 0 then return end
-    local size, gap, pad = buttons[1]:GetWidth(), S.Get("barGap"), 4
+    -- The original layout anchors the first icon at the inset for its skin and
+    -- border mode. Only the distance between icons belongs to this plugin.
+    local _, _, _, firstX, firstY = buttons[1]:GetPoint()
+    local pad = TrinketMenuDB.horizontal and firstX or -firstY
+    local size, gap = buttons[1]:GetWidth(), S.Get("barGap")
     local length = #buttons * size + (#buttons - 1) * gap + pad * 2
     local horizontal = TrinketMenuDB.horizontal
     base.window:SetSize(horizontal and length or size + pad * 2,
@@ -224,12 +220,13 @@ function S.LayoutList(frame, pinned)
         frame:SetSize(columns * size + (columns - 1) * gap + 2 * pad,
             rows * size + (rows - 1) * gap + 2 * pad)
     end
-    StyleFrame(frame)
     for _, button in ipairs(frame.buttons or {}) do S.StyleButton(button) end
 end
 
 function S.Refresh()
     if not S.ready then return end
+    HideDisabledPopup()
+    if S.popupCheck then S.popupCheck:SetChecked(S.Get("disablePopup")) end
     if InCombat() then S.pending = true; return end
     S.pending = nil
     S.LayoutBar()
@@ -243,6 +240,17 @@ local settingsButton
 local function AddSettingsButton()
     local options = base.options
     if not options or settingsButton then return end
+    if options.panelList then
+        local check = CreateFrame("CheckButton", nil, options.panelList, "UICheckButtonTemplate")
+        check:SetPoint("TOPRIGHT", options.panelList, "TOPRIGHT", -175, 1)
+        check:SetSize(23, 23)
+        local label = check:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        label:SetPoint("LEFT", check, "RIGHT", 1, 0)
+        label:SetText("Disable trinket swap popup")
+        check:SetChecked(S.Get("disablePopup"))
+        check:SetScript("OnClick", function(self) S.Set("disablePopup", self:GetChecked() == true) end)
+        S.popupCheck = check
+    end
     settingsButton = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
     settingsButton:SetSize(136, 22)
     settingsButton:SetPoint("TOPLEFT", options, "TOPLEFT", 14, -8)
@@ -288,7 +296,9 @@ events:SetScript("OnEvent", function(_, event)
     hooksecurefunc(base, "ToggleOptions", AddSettingsButton)
     AddSettingsButton()
     hooksecurefunc(base, "ApplyLayout", S.LayoutBar)
-    hooksecurefunc(base, "ShowItemMenu", function() S.LayoutList(base.itemMenu) end)
+    hooksecurefunc(base, "ShowItemMenu", function()
+        if not HideDisabledPopup() then S.LayoutList(base.itemMenu) end
+    end)
     hooksecurefunc(base, "RefreshPinned", function() S.LayoutList(base.pinned, true) end)
     for _, method in ipairs({ "ApplyScale", "ApplySkin", "UpdateLockAppearance", "PrepareCombatLists",
         "RefreshPinnedGear", "UpdateGearBar" }) do

@@ -160,18 +160,38 @@ S.Set("listGap", 7)
 local button = base.slotButtons[13]
 local expectedFont = provider == "none" and "FRIZQT__.TTF" or "Expressway.TTF"
 assert(button.timeText.font[1]:find(expectedFont, 1, true) and button.timeText.font[2] == 17)
-assert(base.window:GetWidth() == 89)
+base:SetSkin("flat")
+base:SetBarBorder("none")
+base:ApplyScale()
+base:UpdateLockAppearance()
+S.Refresh()
+assert(base.window.backdrop == nil, "Plugin restored the disabled outer bar border")
+assert(button.flatBorder:IsShown(), "None must preserve individual icon outlines")
+base:SetSkin("classic")
+base:SetBarBorder("thin")
+local thinWidth, thinEdge = base.window:GetWidth(), base.window.backdrop.edgeSize
+base:SetBarBorder("normal")
+assert(base.window:GetWidth() > thinWidth and base.window.backdrop.edgeSize > thinEdge)
+assert(base.window:GetWidth() == 105)
 assert(not button.cooldown.drawEdge and not button.cooldown.drawSwipe and not button.cooldown.drawBling)
 base:ShowItemMenu(button, 13)
 local menu = base.itemMenu
 assert(#menu.buttons >= 3, "Fixture must create real popup buttons")
 assert(menu:GetWidth() == 99, "List spacing or native padding lost")
 assert(menu.buttons[1].timeText.font[2] == 17 and menu.buttons[1].normal.alpha == 0)
-assert(base.window.borderColor[1] == 0 and base.window.borderColor[4] == 1)
+base:SetMenuBorder("none")
+S.Refresh()
+assert(menu.backdrop == nil and base.pinned.backdrop == nil)
+assert(menu.buttons[1].flatBorder:IsShown() and base.window.backdrop)
+base:SetMenuBorder("thin")
+local thinListEdge = menu.backdrop.edgeSize
+base:SetMenuBorder("normal")
+assert(menu.backdrop.edgeSize > thinListEdge and base.pinned.backdrop.edgeSize == menu.backdrop.edgeSize)
 TrinketMenuDB.scale, TrinketMenuDB.listScale = 1.4, 0.7
 base:ApplyScale()
-local px = menu.backdrop.edgeSize * menu:GetEffectiveScale() * 1440 / 768
-assert(math.abs(px - 1) < 1e-9, "List border is not one physical pixel")
+local _, _, _, listEdge = menu.buttons[1].flatBorder:GetPoint()
+local px = -listEdge * menu:GetEffectiveScale() * 1440 / 768
+assert(math.abs(px - 1) < 1e-9, "List icon border is not one physical pixel")
 local _, _, _, x = button.flatBorder:GetPoint()
 assert(math.abs(-x * button:GetEffectiveScale() * 1440 / 768 - 1) < 1e-9)
 shift = true
@@ -202,13 +222,13 @@ menu.buttons[1]:Run("OnEnter")
 assert(not GameTooltip:IsShown(), "Combat popup showed disabled tooltip")
 combat = false
 S.events:Run("OnEvent", "PLAYER_REGEN_ENABLED")
-assert(base.window:GetWidth() == 100 and not S.pending)
+assert(base.window:GetWidth() == 116 and not S.pending)
 TrinketMenuDB.horizontal = false
 base:ApplyLayout()
-assert(base.window:GetHeight() == 100 and base.window:GetWidth() == 44)
+assert(base.window:GetHeight() == 116 and base.window:GetWidth() == 60)
 TrinketMenuDB.showSlot14 = false
 base:ApplyLayout()
-assert(base.window:GetHeight() == 44, "Hidden slot still occupies space")
+assert(base.window:GetHeight() == 60, "Hidden slot still occupies space")
 if mode ~= "standalone" then
     S.Set("useGlobalFont", true)
     assert(button.timeText.font[1] == globalFont)
@@ -224,6 +244,7 @@ if S.OpenStandalone then
 end
 -- Use the original toggle method with an existing options window.
 base.options = frame(UIParent)
+base.options.panelList = frame(base.options)
 base:ToggleOptions()
 base:OpenOptions()
 local entry, count = nil, 0
@@ -233,6 +254,24 @@ for _, obj in ipairs(objects) do
     end
 end
 assert(count == 1, "Expected one settings button after reopening")
+local toggle = assert(S.popupCheck, "Missing popup switch in native List settings")
+base:ShowItemMenu(button, 13)
+toggle:SetChecked(true)
+toggle:Run("OnClick")
+assert(not menu:IsShown(), "An open popup must close immediately")
+for _, fighting in ipairs({false, true}) do
+    combat = fighting
+    button:Run("OnEnter")
+    assert(not menu:IsShown(), "Hover reopened the disabled popup")
+    button:Run("OnClick", "RightButton", false)
+    assert(not menu:IsShown(), "Right click reopened the disabled popup")
+end
+combat = false
+assert(base.pinned:IsShown() and button:IsShown())
+toggle:SetChecked(false)
+toggle:Run("OnClick")
+button:Run("OnEnter")
+assert(menu:IsShown(), "Enabling the popup should restore hover")
 entry:Run("OnClick")
 assert(not base.options:IsShown())
 if S.OpenStandalone then

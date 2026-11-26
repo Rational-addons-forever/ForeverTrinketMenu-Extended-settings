@@ -17,7 +17,7 @@ if E.RegisterPlugin then
         label = "Trinket Menu",
         modules = {{
             key = "Appearance", title = "Trinket appearance",
-            description = "Fonts, spacing and cooldown appearance. Black borders stay one screen pixel wide.",
+            description = "Fonts, spacing and cooldown appearance. Icon borders stay one screen pixel wide.",
             pages = { "Appearance" },
             buildPage = function(_, parent, y)
                 local W = E.Widgets
@@ -30,6 +30,9 @@ if E.RegisterPlugin then
                     Get("barGap"), Set("barGap")); y = y - h
                 _, h = W:Slider(parent, "Swap list spacing", y, 2, 24, 1,
                     Get("listGap"), Set("listGap")); y = y - h
+                _, h = W:Toggle(parent, "Disable trinket swap popup", y,
+                    Get("disablePopup"), Set("disablePopup"),
+                    "Keep the trinket swap list closed on hover and right-click."); y = y - h
                 _, h = W:Toggle(parent, "Disable item tooltips", y,
                     Get("hideTooltips"), Set("hideTooltips"),
                     "Also disables Shift-hover tooltips and the trinket hold badge tooltip."); y = y - h

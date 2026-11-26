@@ -16,6 +16,10 @@ Appearance settings for Forever Trinket Menu on WoW Forever. Choose the standalo
 - Adjust equipped trinket spacing and swap list spacing independently. Each icon has a one-screen-pixel black border.
 - Toggle item tooltips and the rotating cooldown sweep. Cooldown numbers remain available with the sweep hidden.
 
+To keep the swap popup closed on hover and right-click, check **Disable trinket swap popup**
+in the original addon's **List** tab or either extended settings panel.
+The equipped trinkets and any separately pinned list remain available.
+
 ## Development
 
 Both folders ship the same `Core.lua`. After editing the shared code, copy it into the other folder.
