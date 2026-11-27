@@ -146,16 +146,16 @@ local W = {}
 EllesmereUI.Widgets = W
 for _, name in ipairs({ "Toggle", "Dropdown", "Slider", "WideButton" }) do W[name] = function() return {}, 40 end end
 if mode ~= "eui" and mode ~= "reverse" then
-    Load("ForeverTrinketMenu_Extended", "Core"); Load("ForeverTrinketMenu_Extended", "Options")
+    Load("ForeverTrinketMenu-Extended-settings", "Core"); Load("ForeverTrinketMenu-Extended-settings", "Options")
 end
 if mode ~= "standalone" then
-    Load("ForeverTrinketMenu_Ellesmere", "Core"); Load("ForeverTrinketMenu_Ellesmere", "Bridge")
+    Load("ForeverTrinketMenu-Extended-settings_Ellesmere", "Core"); Load("ForeverTrinketMenu-Extended-settings_Ellesmere", "Bridge")
 end
-if mode == "reverse" then Load("ForeverTrinketMenu_Extended", "Core"); Load("ForeverTrinketMenu_Extended", "Options") end
+if mode == "reverse" then Load("ForeverTrinketMenu-Extended-settings", "Core"); Load("ForeverTrinketMenu-Extended-settings", "Options") end
 local S = ForeverTrinketStyle
 S.events:Run("OnEvent", "PLAYER_LOGIN")
 local hookCount = hooks
-Load("ForeverTrinketMenu_Ellesmere", "Core")
+Load("ForeverTrinketMenu-Extended-settings_Ellesmere", "Core")
 assert(hooks == hookCount, "Loading second core adds duplicate hooks")
 assert(base.EquipByHand == equip and base.CheckAutoQueue == queue, "Swap or rotation methods replaced")
 assert(base.slotButtons[13]:GetAttribute("*macrotext1") == click, "Secure click changed")

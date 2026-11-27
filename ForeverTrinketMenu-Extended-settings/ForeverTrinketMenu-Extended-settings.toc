@@ -1,7 +1,7 @@
 ## Interface: 16001
-## Title: Forever Trinket Menu - Extended settings
+## Title: Forever Trinket Menu - Extended Settings
 ## Notes: Fonts, spacing, black borders and cooldown appearance for Forever Trinket Menu.
-## Version: 1.2.3
+## Version: 1.2.4
 ## Dependencies: ForeverTrinketMenu
 
 Core.lua

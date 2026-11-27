@@ -1,13 +1,17 @@
-# Forever Trinket Menu Extended
+# Forever Trinket Menu - Extended Settings
 
 Appearance settings for Forever Trinket Menu on WoW Forever. Choose the standalone settings panel or the EllesmereUI integration. Both plugins share your settings and use Forever Trinket Menu for item swaps, cooldowns and queues.
 
 ## Install
 
 1. Install and enable **Forever Trinket Menu**. The plugins were tested against version 1.8.23 on interface 16001.
-2. Download the addon zip from the [latest release](https://github.com/Rational-addons-forever/ForeverTrinketMenu-Extended/releases/latest). Extract the two folders into `Interface/AddOns`.
-3. Enable **Forever Trinket Menu - Extended settings** for the standalone panel, **Forever Trinket Menu - EllesmereUI** for the EllesmereUI page, or both. The EllesmereUI plugin requires EllesmereUI.
+2. Extract the two folders from the addon ZIP into `Interface/AddOns`.
+3. Enable **Forever Trinket Menu - Extended Settings** for the standalone panel, **Forever Trinket Menu - Extended Settings (EllesmereUI)** for the EllesmereUI page, or both. The EllesmereUI plugin requires EllesmereUI.
 4. Reload the UI. Open the original Trinket Menu settings and click **Extended settings**. If both plugins are enabled, this button opens the standalone panel. The EllesmereUI page is also available under **Trinket Menu**.
+
+When upgrading from 1.2.3 or earlier, remove the old plugin folders
+`ForeverTrinketMenu_Extended` and `ForeverTrinketMenu_Ellesmere`.
+Keep `ForeverTrinketMenu` enabled. It stores your existing preferences.
 
 ## Appearance
 
