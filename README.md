@@ -35,3 +35,34 @@ luajit tests/forever-trinket-style-test.lua '/path/to/Interface/AddOns' standalo
 ```
 
 Supported test modes are `standalone`, `eui`, `both`, and `reverse`. The optional third argument selects a simulated Expressway provider: `EllesmereUI`, `Details`, or `none`.
+
+## Publish a release
+
+The `CurseForge release` workflow packages both addon folders for CurseForge
+project **1834210**, targeting Forever **1.60.1**.
+It declares Forever Trinket Menu as required and EllesmereUI as optional.
+
+1. Update `## Version:` in both TOCs to the same `X.Y.Z` version.
+2. Run the integration tests above against the supported base addon.
+3. Commit the changes to `main` and wait for the packaging checks to pass.
+4. Create a tag named `vX.Y.Z` at that commit and publish its GitHub release.
+
+Publishing a normal GitHub release triggers the CurseForge upload after checks.
+Prereleases are not uploaded by this workflow.
+Pushes, pull requests and **Run workflow** only build and validate a ZIP,
+available as the `checked-addon` Actions artifact.
+The source-backed integration tests require a local copy of the base addon;
+the hosted workflow checks Lua syntax, matching versions, shared code,
+TOC load paths and the package contents.
+
+Keep the CurseForge upload token in the repository's `CF_API_KEY` Actions secret.
+Only the publishing job receives it.
+The action is pinned to BigWigs packager 2.6.1.
+The publishing job rebuilds from the same checked commit using the same packager.
+It uploads only to CurseForge and does not replace GitHub release assets.
+CurseForge moderation determines when an uploaded file becomes available.
+
+Before retrying a failed upload, check the CurseForge project's Files page.
+A request can reach CurseForge even if its response is lost.
+Do not rerun an upload that already created a file.
+Existing GitHub releases are not uploaded retroactively.

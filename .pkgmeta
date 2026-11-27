@@ -1,0 +1,19 @@
+package-as: ForeverTrinketMenu-Extended-settings
+
+enable-nolib-creation: no
+
+ignore:
+  - .github
+  - scripts
+  - tests
+  - README.md
+
+move-folders:
+  ForeverTrinketMenu-Extended-settings/ForeverTrinketMenu-Extended-settings_Ellesmere: ForeverTrinketMenu-Extended-settings_Ellesmere
+  ForeverTrinketMenu-Extended-settings/ForeverTrinketMenu-Extended-settings: ForeverTrinketMenu-Extended-settings
+
+required-dependencies:
+  - forever-trinket-menu
+
+optional-dependencies:
+  - ellesmereui
