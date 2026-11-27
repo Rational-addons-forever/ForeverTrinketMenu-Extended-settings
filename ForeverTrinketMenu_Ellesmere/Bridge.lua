@@ -36,8 +36,8 @@ if E.RegisterPlugin then
                 _, h = W:Toggle(parent, "Disable item tooltips", y,
                     Get("hideTooltips"), Set("hideTooltips"),
                     "Also disables Shift-hover tooltips and the trinket hold badge tooltip."); y = y - h
-                _, h = W:Toggle(parent, "Hide cooldown sweep and yellow edge", y,
-                    Get("hideAnimation"), Set("hideAnimation"),
+                _, h = W:Toggle(parent, "Show cooldown sweep", y,
+                    Get("showCooldownSweep"), Set("showCooldownSweep"),
                     "Countdown numbers keep working. Changes made in combat apply after combat."); y = y - h
                 _, h = W:WideButton(parent, "Original addon settings", y, function()
                     if E.Hide then E:Hide() end

@@ -10,7 +10,7 @@ end
 ForeverTrinketStyle = S
 local base = ForeverTrinketMenuEventFrame
 local defaults = { font = expressway and "expressway" or "friz", fontSize = 14, barGap = 4, listGap = 4,
-    useGlobalFont = true, hideTooltips = true, hideAnimation = true, disablePopup = false }
+    useGlobalFont = true, hideTooltips = true, showCooldownSweep = true, disablePopup = false }
 S.fontNames = { expressway = "Expressway", friz = "Friz Quadrata", arial = "Arial Narrow" }
 S.fontOrder = { "expressway", "friz", "arial" }
 if not expressway then
@@ -120,6 +120,27 @@ local function TrackTooltip(button)
     button:HookScript("OnEnter", HideOwnedTooltip)
 end
 
+local function StyleSweep(cooldown)
+    -- Use CooldownFrameTemplate's own swipe texture and tint.
+    cooldown:SetDrawSwipe(S.Get("showCooldownSweep"))
+    cooldown:SetDrawEdge(false)
+    if cooldown.SetDrawBling then cooldown:SetDrawBling(false) end
+end
+
+local function StyleEnemyTimers()
+    -- Preserve the enemy tracker's labels for active effects and unknown durations.
+    for _, holder in ipairs(base.enemy and base.enemy.holders or {}) do
+        if holder:IsShown() then
+            for _, icon in ipairs(holder.icons) do
+                if icon:IsShown() then
+                    StyleSweep(icon.cooldown)
+                    S.StyleText(icon.time)
+                end
+            end
+        end
+    end
+end
+
 function S.StyleButton(button)
     if not button then return end
     -- Creating or anchoring regions on secure buttons waits until combat ends.
@@ -142,10 +163,19 @@ function S.StyleButton(button)
     end
     if button.hotkey then button.hotkey:SetHeight(S.Get("fontSize") + 2) end
     if button.cooldown then
-        local draw = not S.Get("hideAnimation")
-        button.cooldown:SetDrawSwipe(draw)
-        button.cooldown:SetDrawEdge(draw)
-        if button.cooldown.SetDrawBling then button.cooldown:SetDrawBling(draw) end
+        local cooldown = button.cooldown
+        StyleSweep(cooldown)
+        if cooldown.GetCountdownFontString and cooldown.SetHideCountdownNumbers and button.timeText then
+            cooldown:SetHideCountdownNumbers(TrinketMenuDB.hideCooldownText == true)
+            local nativeText = cooldown:GetCountdownFontString()
+            if nativeText then
+                S.StyleText(nativeText)
+                button.timeText:Hide()
+            else
+                cooldown:SetHideCountdownNumbers(true)
+                button.timeText:Show()
+            end
+        end
     end
 end
 
@@ -233,6 +263,7 @@ function S.Refresh()
     S.LayoutList(base.itemMenu)
     S.LayoutList(base.pinned, true)
     S.StyleAll()
+    StyleEnemyTimers()
     HideOwnedTooltip()
 end
 
@@ -295,6 +326,8 @@ events:SetScript("OnEvent", function(_, event)
     hooksecurefunc(base, "StyleFontString", function(_, text) S.StyleText(text) end)
     hooksecurefunc(base, "ToggleOptions", AddSettingsButton)
     AddSettingsButton()
+    if base.UpdateEnemyIcons then hooksecurefunc(base, "UpdateEnemyIcons", StyleEnemyTimers) end
+    if base.SetHideCooldownText then hooksecurefunc(base, "SetHideCooldownText", S.StyleAll) end
     hooksecurefunc(base, "ApplyLayout", S.LayoutBar)
     hooksecurefunc(base, "ShowItemMenu", function()
         if not HideDisabledPopup() then S.LayoutList(base.itemMenu) end

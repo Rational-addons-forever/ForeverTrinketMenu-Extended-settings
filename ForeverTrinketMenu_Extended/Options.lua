@@ -84,7 +84,7 @@ function S.OpenStandalone()
         refreshers[#refreshers + 1] = function() check:SetChecked(S.Get(key)) end
     end
     Toggle("hideTooltips", "Disable item tooltips, including Shift-hover", -223)
-    Toggle("hideAnimation", "Hide cooldown sweep and yellow edge", -253)
+    Toggle("showCooldownSweep", "Show cooldown sweep", -253)
     Toggle("disablePopup", "Disable trinket swap popup", -283)
     Label(panel, "Layout changes wait until combat ends.", 18, -325)
     Button("Original addon settings", 18, -365, 220, function()

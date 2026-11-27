@@ -65,6 +65,12 @@ function M:GetNormalTexture() return self.normal end
 function M:GetPushedTexture() return nil end
 function M:SetBackdrop(b) self.backdrop = b end
 function M:SetBackdropBorderColor(...) self.borderColor = { ... } end
+function M:SetSwipeColor(...) self.swipeColor = { ... } end
+function M:SetHideCountdownNumbers(v) self.hideNumbers = v end
+function M:GetCountdownFontString()
+    if not self.nativeText then self.nativeText = frame(self) end
+    return self.nativeText
+end
 function M:SetDrawSwipe(v) self.drawSwipe = v end
 function M:SetDrawEdge(v) self.drawEdge = v end
 function M:SetDrawBling(v) self.drawBling = v end
@@ -76,7 +82,7 @@ function M:SetAttribute(k, v) self:CheckLayout(); self.attributes[k] = v end
 function M:GetAttribute(k) return self.attributes[k] end
 function M:ClearFocus() self:Run("OnEditFocusLost") end
 for _, name in ipairs({ "RegisterEvent", "RegisterUnitEvent", "SetClampedToScreen", "SetMovable", "EnableMouse",
-    "RegisterForDrag", "SetBackdropColor", "SetPushedTexture", "SetHighlightTexture", "SetHideCountdownNumbers",
+    "RegisterForDrag", "SetBackdropColor", "SetPushedTexture", "SetHighlightTexture",
     "SetFrameLevel", "SetTextColor", "SetTexCoord", "SetBlendMode", "SetJustifyH", "RegisterForClicks",
     "SetFrameStrata", "SetDesaturated", "SetAutoFocus", "SetNumeric", "SetMaxLetters", "StartMoving",
     "StopMovingOrSizing", "SetInventoryItem", "SetHyperlink", "ClearLines", "AddLine", "SetVertexColor" }) do M[name] = noop end
@@ -125,7 +131,7 @@ assert(loadfile(addons .. "/ForeverTrinketMenu/Locales.lua"))("ForeverTrinketMen
 assert(loadfile(addons .. "/ForeverTrinketMenu/TrinketMenu.lua"))("ForeverTrinketMenu")
 local base = ForeverTrinketMenuEventFrame
 local equip, queue = base.EquipByHand, base.CheckAutoQueue
-TrinketMenuDB = { horizontal = true, columns = 2, skin = "classic", pinnedList = true }
+TrinketMenuDB = { horizontal = true, columns = 2, skin = "classic", pinnedList = true, extendedStyle = { hideAnimation = true } }
 base:CreateWindow()
 base.window:Show()
 local click = base.slotButtons[13]:GetAttribute("*macrotext1")
@@ -173,7 +179,15 @@ local thinWidth, thinEdge = base.window:GetWidth(), base.window.backdrop.edgeSiz
 base:SetBarBorder("normal")
 assert(base.window:GetWidth() > thinWidth and base.window.backdrop.edgeSize > thinEdge)
 assert(base.window:GetWidth() == 105)
-assert(not button.cooldown.drawEdge and not button.cooldown.drawSwipe and not button.cooldown.drawBling)
+local function CheckDarkSwipe(cd)
+    assert(cd.drawSwipe and not cd.drawEdge and not cd.drawBling, "Expected visible sweep without yellow edge")
+    assert(cd.swipeColor == nil, "Native swipe tint was overwritten")
+    local text = cd:GetCountdownFontString()
+    assert(cd.hideNumbers == false and not cd:GetParent().timeText:IsShown(), "Expected just the native countdown")
+    assert(text.font[3] == "OUTLINE" and table.concat(text.textColor, ",") == "1,1,1,1")
+
+end
+CheckDarkSwipe(button.cooldown)
 base:ShowItemMenu(button, 13)
 local menu = base.itemMenu
 assert(#menu.buttons >= 3, "Fixture must create real popup buttons")
@@ -206,13 +220,19 @@ S.Set("hideTooltips", true)
 assert(not GameTooltip:IsShown(), "Visible tooltip was not hidden")
 GameTooltip:SetOwner(frame(UIParent)); GameTooltip:Show()
 assert(GameTooltip:IsShown(), "Plugin hid another addon's tooltip")
-S.Set("hideAnimation", false)
-assert(button.cooldown.drawEdge and button.cooldown.drawSwipe)
-S.Set("hideAnimation", true)
+CheckDarkSwipe(menu.buttons[1].cooldown)
+S.Set("showCooldownSweep", false)
+assert(not button.cooldown.drawSwipe and not menu.buttons[1].cooldown.drawSwipe)
 base:UpdateCooldowns()
 assert(button.timeText.text ~= "" and not button.cooldown.drawEdge, "Countdown or animation setting lost")
+S.Set("showCooldownSweep", true)
 base:RefreshPinned()
+CheckDarkSwipe(base.pinned.buttons[1].cooldown)
 assert(base.pinned.buttons[1].timeText.font[2] == 17)
+base:SetHideCooldownText(true)
+assert(button.cooldown.hideNumbers and not button.timeText:IsShown(), "Hide numbers must hide both labels")
+base:SetHideCooldownText(false)
+CheckDarkSwipe(button.cooldown)
 local width = base.window:GetWidth()
 combat = true
 S.Set("barGap", 20)
@@ -293,8 +313,16 @@ end
 for _, label in ipairs({button.timeText, button.hotkey, menu.buttons[1].rankText, base.pinned.buttons[1].slotText}) do
     assert(label.font[3] == "OUTLINE" and table.concat(label.textColor, ",") == "1,1,1,1")
 end
+-- Enemy effects use a separate timer and the source rewrites its color every tick.
+UnitExists = function() return false end
+base.enemy.testUntil = GetTime() + 20
+base.enemy.records.test = {{item = 101, start = GetTime(), effect = 17, cooldown = 240}}
+base:UpdateEnemyIcons()
+local enemyIcon = base.enemy.holders[1].icons[1]
+assert(enemyIcon.time.text == "17" and table.concat(enemyIcon.time.textColor, ",") == "1,1,1,1")
+assert(enemyIcon.cooldown.drawSwipe and enemyIcon.cooldown.drawEdge == false)
 S.Reset()
-assert(S.Get("fontSize") == 14 and S.Get("hideAnimation") == true)
+assert(S.Get("fontSize") == 14 and S.Get("showCooldownSweep") == true)
 assert(TrinketMenuDB.skin == "classic", "Plugin changed original skin preference")
 assert(base.EquipByHand == equip and base.CheckAutoQueue == queue)
 print("PASS: " .. mode .. ": real FTM creation, popup, pinned list, scale, fonts, tooltips, combat and unchanged swap logic")
