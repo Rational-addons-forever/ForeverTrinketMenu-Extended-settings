@@ -223,10 +223,18 @@ function S.LayoutBar()
     S.StyleAll()
 end
 
--- Preserve the source addon's item order, visibility, anchors and click scripts.
+-- Keep the opening side and target chosen by the original addon (including Fixed list).
 function S.LayoutList(frame, pinned)
     if not S.ready or not frame then return end
     if InCombat() and frame:IsProtected() then S.pending = true; return end
+    local docked = frame == base.itemMenu and TrinketMenuDB.hideMenuBorder
+    if docked then
+        local point, anchor, relativePoint = frame:GetPoint()
+        if anchor and anchor.flatBorder then
+            frame:ClearAllPoints()
+            frame:SetPoint(point, anchor.flatBorder, relativePoint, 0, 0)
+        end
+    end
     local buttons = {}
     for _, button in ipairs(frame.buttons or {}) do
         if button:IsShown() then buttons[#buttons + 1] = button end
@@ -236,8 +244,8 @@ function S.LayoutList(frame, pinned)
         local db = TrinketMenuDB
         local pad = db.hideMenuBorder and (pinned and 4 or 0)
             or (db.skin == "flat" and 4) or (db.menuBorder == "thin" and 5) or 10
-        -- Leave room for the black icon edge even when native menu borders are off.
-        pad = math.max(2 * Pixel(frame), pad)
+        -- The popup's outer corners coincide with the one-pixel icon outlines.
+        pad = docked and Pixel(frame) or math.max(2 * Pixel(frame), pad)
         local cols = math.max(1, db.columns or 4)
         local size, gap = buttons[1]:GetWidth(), S.Get("listGap")
         for index, button in ipairs(buttons) do
@@ -333,7 +341,12 @@ events:SetScript("OnEvent", function(_, event)
         if not HideDisabledPopup() then S.LayoutList(base.itemMenu) end
     end)
     hooksecurefunc(base, "RefreshPinned", function() S.LayoutList(base.pinned, true) end)
-    for _, method in ipairs({ "ApplyScale", "ApplySkin", "UpdateLockAppearance", "PrepareCombatLists",
+    hooksecurefunc(base, "ApplyScale", function()
+        S.StyleAll()
+        local menu = base.itemMenu
+        if menu and menu:IsShown() and TrinketMenuDB.hideMenuBorder then S.LayoutList(menu) end
+    end)
+    for _, method in ipairs({ "ApplySkin", "UpdateLockAppearance", "PrepareCombatLists",
         "RefreshPinnedGear", "UpdateGearBar" }) do
         if base[method] then hooksecurefunc(base, method, S.StyleAll) end
     end

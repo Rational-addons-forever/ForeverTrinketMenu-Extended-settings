@@ -197,6 +197,33 @@ base:SetMenuBorder("none")
 S.Refresh()
 assert(menu.backdrop == nil and base.pinned.backdrop == nil)
 assert(menu.buttons[1].flatBorder:IsShown() and base.window.backdrop)
+-- The popup frame encloses each icon outline. Its outer corner should touch
+-- the selected slot's outline even when the popup has a different UI scale.
+local corners = {
+    left = {"TOPRIGHT", "TOPLEFT"}, right = {"TOPLEFT", "TOPRIGHT"},
+    up = {"BOTTOMLEFT", "TOPLEFT"}, down = {"TOPLEFT", "BOTTOMLEFT"},
+}
+local function CheckDock(anchor, side)
+    local point, relative, relativePoint, x, y = menu:GetPoint()
+    assert(relative == anchor.flatBorder and point == corners[side][1] and relativePoint == corners[side][2]
+        and x == 0 and y == 0, "Borderless popup detached on " .. side)
+    local _, _, _, inset, top = menu.buttons[1]:GetPoint()
+    local _, _, _, leftEdge, topEdge = menu.buttons[1].flatBorder:GetPoint()
+    assert(math.abs(inset + leftEdge) < 1e-8 and math.abs(top + topEdge) < 1e-8,
+        "Popup bounds do not match the visible icon borders")
+end
+local second = base.slotButtons[14]
+for side in pairs(corners) do
+    TrinketMenuDB.menuSide = side
+    base:ShowItemMenu(second, 14)
+    CheckDock(second, side)
+end
+TrinketMenuDB.menuSide, TrinketMenuDB.menuFixed = "left", true
+base:ShowItemMenu(second, 14)
+TrinketMenuDB.listScale = 0.7
+base:ApplyScale()
+CheckDock(button, "left")
+TrinketMenuDB.menuSide, TrinketMenuDB.menuFixed, TrinketMenuDB.listScale = nil, nil, 1
 base:SetMenuBorder("thin")
 local thinListEdge = menu.backdrop.edgeSize
 base:SetMenuBorder("normal")
