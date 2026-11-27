@@ -18,6 +18,7 @@ Keep `ForeverTrinketMenu` enabled. It stores your existing preferences.
 - Choose a font from the dropdown and set its size from 6 to 32. Labels are white with a black outline.
 - Expressway is available from an installed copy of EllesmereUI or Details. Standalone installations without either use Friz Quadrata by default. The EllesmereUI plugin can also follow your global font.
 - Adjust equipped trinket spacing and swap list spacing independently. Each icon has a one-screen-pixel black border.
+- Check **Disable cooldown-ready glow** to hide the center icon and equipped trinket flash when a cooldown ends. The original addon still controls the ready sound and chat message.
 - Toggle item tooltips and the dark cooldown sweep. The sweep uses the game’s default swipe texture and tint with the yellow edge disabled. WoW formats the countdown on equipped trinkets and list items. Cooldown numbers remain available with the sweep hidden.
 
 To keep the swap popup closed on hover and right-click, check **Disable trinket swap popup**

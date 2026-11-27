@@ -340,6 +340,39 @@ end
 for _, label in ipairs({button.timeText, button.hotkey, menu.buttons[1].rankText, base.pinned.buttons[1].slotText}) do
     assert(label.font[3] == "OUTLINE" and table.concat(label.textColor, ",") == "1,1,1,1")
 end
+-- Drive both equipped trinkets through a real ready transition in the base addon.
+do
+    local activeCooldown = GetInventoryItemCooldown
+    local sounds, messages = 0, 0
+    PlaySound = function() sounds = sounds + 1 end
+    DEFAULT_CHAT_FRAME = { AddMessage = function() messages = messages + 1 end }
+    local function FinishCooldowns()
+        GetInventoryItemCooldown = activeCooldown
+        base:UpdateCooldowns()
+        GetInventoryItemCooldown = function() return 0, 0, 1 end
+        base:UpdateCooldowns()
+    end
+    local function CheckVisuals(shown)
+        assert(base.centerAlertFrame:IsShown() == shown, "Unexpected center ready icon")
+        for _, slot in pairs(base.slotButtons) do
+            assert(slot.flashTex:IsShown() == shown, "Unexpected equipped trinket flash")
+        end
+    end
+    FinishCooldowns()
+    CheckVisuals(true)
+    combat = true
+    S.Set("disableReadyGlow", true)
+    CheckVisuals(false)
+    FinishCooldowns()
+    CheckVisuals(false)
+    assert(sounds == 4 and messages == 4, "Hiding the glow changed ready notifications")
+    combat = false
+    S.Set("disableReadyGlow", false)
+    FinishCooldowns()
+    CheckVisuals(true)
+    GetInventoryItemCooldown = activeCooldown
+    DEFAULT_CHAT_FRAME, PlaySound = nil, nil
+end
 -- Enemy effects use a separate timer and the source rewrites its color every tick.
 UnitExists = function() return false end
 base.enemy.testUntil = GetTime() + 20

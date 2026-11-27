@@ -10,7 +10,8 @@ end
 ForeverTrinketStyle = S
 local base = ForeverTrinketMenuEventFrame
 local defaults = { font = expressway and "expressway" or "friz", fontSize = 14, barGap = 4, listGap = 4,
-    useGlobalFont = true, hideTooltips = true, showCooldownSweep = true, disablePopup = false }
+    useGlobalFont = true, hideTooltips = true, showCooldownSweep = true, disablePopup = false,
+    disableReadyGlow = false }
 S.fontNames = { expressway = "Expressway", friz = "Friz Quadrata", arial = "Arial Narrow" }
 S.fontOrder = { "expressway", "friz", "arial" }
 if not expressway then
@@ -32,6 +33,18 @@ local function HideDisabledPopup()
     if menu and (menu.slotID == 13 or menu.slotID == 14) and S.Get("disablePopup") then
         menu:Hide()
         return true
+    end
+end
+
+local function HideDisabledReadyGlow()
+    if not S.Get("disableReadyGlow") then return end
+    if base.centerAlertFrame and base.centerAlertFrame:IsShown() then
+        base.centerAlertFrame:Hide()
+    end
+    if base.slotButtons then
+        for _, slot in pairs(base.slotButtons) do
+            if slot.flashTex and slot.flashTex:IsShown() then slot.flashTex:Hide() end
+        end
     end
 end
 
@@ -264,6 +277,7 @@ end
 function S.Refresh()
     if not S.ready then return end
     HideDisabledPopup()
+    HideDisabledReadyGlow()
     if S.popupCheck then S.popupCheck:SetChecked(S.Get("disablePopup")) end
     if InCombat() then S.pending = true; return end
     S.pending = nil
@@ -334,6 +348,9 @@ events:SetScript("OnEvent", function(_, event)
     hooksecurefunc(base, "StyleFontString", function(_, text) S.StyleText(text) end)
     hooksecurefunc(base, "ToggleOptions", AddSettingsButton)
     AddSettingsButton()
+    -- The center alert can also be previewed. The slot flash starts separately in UpdateCooldowns.
+    if base.ShowCenterAlert then hooksecurefunc(base, "ShowCenterAlert", HideDisabledReadyGlow) end
+    if base.UpdateCooldowns then hooksecurefunc(base, "UpdateCooldowns", HideDisabledReadyGlow) end
     if base.UpdateEnemyIcons then hooksecurefunc(base, "UpdateEnemyIcons", StyleEnemyTimers) end
     if base.SetHideCooldownText then hooksecurefunc(base, "SetHideCooldownText", S.StyleAll) end
     hooksecurefunc(base, "ApplyLayout", S.LayoutBar)

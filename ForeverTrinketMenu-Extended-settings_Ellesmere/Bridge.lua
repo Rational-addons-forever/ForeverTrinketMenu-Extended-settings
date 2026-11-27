@@ -39,6 +39,9 @@ if E.RegisterPlugin then
                 _, h = W:Toggle(parent, "Show cooldown sweep", y,
                     Get("showCooldownSweep"), Set("showCooldownSweep"),
                     "Countdown numbers keep working. Changes made in combat apply after combat."); y = y - h
+                _, h = W:Toggle(parent, "Disable cooldown-ready glow", y,
+                    Get("disableReadyGlow"), Set("disableReadyGlow"),
+                    "Hide the center icon and equipped trinket flash when a cooldown ends."); y = y - h
                 _, h = W:WideButton(parent, "Original addon settings", y, function()
                     if E.Hide then E:Hide() end
                     ForeverTrinketMenuEventFrame:OpenOptions()

@@ -85,13 +85,14 @@ function S.OpenStandalone()
     end
     Toggle("hideTooltips", "Disable item tooltips, including Shift-hover", -223)
     Toggle("showCooldownSweep", "Show cooldown sweep", -253)
-    Toggle("disablePopup", "Disable trinket swap popup", -283)
-    Label(panel, "Layout changes wait until combat ends.", 18, -325)
-    Button("Original addon settings", 18, -365, 220, function()
+    Toggle("disableReadyGlow", "Disable cooldown-ready glow", -283)
+    Toggle("disablePopup", "Disable trinket swap popup", -313)
+    Label(panel, "Layout changes wait until combat ends.", 18, -355)
+    Button("Original addon settings", 18, -395, 220, function()
         panel:Hide()
         ForeverTrinketMenuEventFrame:OpenOptions()
     end)
-    Button("Reset appearance", 250, -365, 145, S.Reset)
+    Button("Reset appearance", 250, -395, 145, S.Reset)
     local function Refresh()
         for _, fn in ipairs(refreshers) do fn() end
     end
