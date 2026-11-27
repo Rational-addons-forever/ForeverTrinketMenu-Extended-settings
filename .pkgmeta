@@ -17,3 +17,7 @@ required-dependencies:
 
 optional-dependencies:
   - ellesmereui
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
