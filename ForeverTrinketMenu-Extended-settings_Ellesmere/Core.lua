@@ -3,7 +3,16 @@ if ForeverTrinketStyle then return end
 local S = {}
 local expressway
 if C_AddOns.DoesAddOnExist("EllesmereUI") then
-    expressway = "Interface\\AddOns\\EllesmereUI\\media\\fonts\\Expressway.TTF"
+    local fontDir = "Interface\\AddOns\\EllesmereUI\\media\\fonts\\"
+    expressway = fontDir .. "Expressway.TTF"
+    if EllesmereUI and EllesmereUI.CurrentFontPath then
+        expressway = EllesmereUI.CurrentFontPath(expressway)
+    elseif not EllesmereUI then
+        -- Disabled addons still supply media, but their Lua resolver is unavailable.
+        local probe = CreateFrame("Frame"):CreateFontString()
+        local highway = fontDir .. "EUI Highway.ttf"
+        if probe:SetFont(highway, 12, "") then expressway = highway end
+    end
 elseif C_AddOns.DoesAddOnExist("Details") then
     expressway = "Interface\\AddOns\\Details\\fonts\\Expressway.TTF"
 end

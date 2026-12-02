@@ -1,4 +1,5 @@
-local addonName = ...
+-- EllesmereUI limits plugin IDs to 40 characters.
+local pluginID = "ForeverTrinketMenu_Extended"
 local S = ForeverTrinketStyle
 local E = EllesmereUI
 
@@ -13,7 +14,7 @@ local function Get(key) return function() return S.Get(key) end end
 local function Set(key) return function(value) S.Set(key, value) end end
 
 if E.RegisterPlugin then
-    E.RegisterPlugin(addonName, {
+    E.RegisterPlugin(pluginID, {
         label = "Trinket Menu",
         modules = {{
             key = "Appearance", title = "Trinket appearance",
@@ -54,11 +55,11 @@ if E.RegisterPlugin then
 end
 
 function S.OpenEllesmere()
-    if E.OpenPlugin then return E.OpenPlugin(addonName, "Appearance") end
+    if E.OpenPlugin then return E.OpenPlugin(pluginID, "Appearance") end
 end
 
 function S.SettingsChanged()
-    local key = E.GetPluginModuleKey and E.GetPluginModuleKey(addonName, "Appearance")
+    local key = E.GetPluginModuleKey and E.GetPluginModuleKey(pluginID, "Appearance")
     if key and E.InvalidateModulePageCache then E:InvalidateModulePageCache(key) end
 end
 

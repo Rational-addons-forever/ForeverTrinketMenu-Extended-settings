@@ -4,7 +4,7 @@ Appearance settings for Forever Trinket Menu on WoW Forever. Choose the standalo
 
 ## Install
 
-1. Install and enable **Forever Trinket Menu**. The plugins were tested against version 1.8.23 on interface 16001.
+1. Install and enable **Forever Trinket Menu**. The plugins were tested against version 1.9.8 on interface 16001.
 2. Extract the two folders from the addon ZIP into `Interface/AddOns`.
 3. Enable **Forever Trinket Menu - Extended Settings** for the standalone panel, **Forever Trinket Menu - Extended Settings (EllesmereUI)** for the EllesmereUI page, or both. The EllesmereUI plugin requires EllesmereUI.
 4. Reload the UI. Open the original Trinket Menu settings and click **Extended settings**. If both plugins are enabled, this button opens the standalone panel. The EllesmereUI page is also available under **Trinket Menu**.
@@ -34,7 +34,7 @@ Run the source-backed test with LuaJIT and a local copy of the original addon:
 luajit tests/forever-trinket-style-test.lua '/path/to/Interface/AddOns' standalone
 ```
 
-Supported test modes are `standalone`, `eui`, `both`, and `reverse`. The optional third argument selects a simulated Expressway provider: `EllesmereUI`, `Details`, or `none`.
+Supported test modes are `standalone`, `eui`, `both`, and `reverse`. The optional third argument selects a simulated font provider. Use `EllesmereUI`, `EllesmereUI-legacy`, `Details`, or `none`. Standalone mode also accepts `EllesmereUI-disabled` and `EllesmereUI-legacy-disabled` to test fonts from a disabled addon.
 
 ## Publish a release
 

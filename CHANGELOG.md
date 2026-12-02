@@ -1,3 +1,8 @@
+# 1.2.7
+
+- Restore the Trinket Menu appearance page in EllesmereUI.
+- Use the current EllesmereUI font file when Expressway is selected in either plugin.
+
 # 1.2.6
 
 First CurseForge release, with automated release packaging and validation.
