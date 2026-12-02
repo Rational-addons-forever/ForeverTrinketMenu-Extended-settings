@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Forever Trinket Menu - Extended Settings (EllesmereUI)
 ## Notes: Trinket Menu appearance settings and EllesmereUI global font integration.
-## Version: 1.2.6
+## Version: 1.2.7
 ## Dependencies: ForeverTrinketMenu, EllesmereUI
 
 Core.lua

@@ -2,7 +2,14 @@
 local addons = assert(arg[1], "Pass Interface/AddOns")
 local mode = arg[2] or "both"
 local provider = arg[3] or "EllesmereUI"
-C_AddOns = { DoesAddOnExist = function(name) return name == provider end }
+local euiInstalled = provider:match("^EllesmereUI") ~= nil
+local legacy = provider:find("legacy", 1, true) ~= nil
+local euiDisabled = provider:find("disabled", 1, true) ~= nil
+local euiFontDir = "Interface\\AddOns\\EllesmereUI\\media\\fonts\\"
+local euiFilename = legacy and "Expressway.TTF" or "EUI Highway.ttf"
+C_AddOns = { DoesAddOnExist = function(name)
+    return name == provider or (name == "EllesmereUI" and euiInstalled)
+end }
 local combat, shift = false, false
 local objects, hooks = {}, 0
 local unpack = unpack or table.unpack
@@ -51,7 +58,11 @@ function M:Run(key, ...)
 end
 function M:CreateTexture() return frame(self) end
 function M:CreateFontString() return frame(self) end
-function M:SetFont(...) self.font = { ... }; return true end
+function M:SetFont(path, ...)
+    if path:sub(1, #euiFontDir) == euiFontDir and path ~= euiFontDir .. euiFilename then return false end
+    self.font = {path, ...}
+    return true
+end
 function M:GetFont() return unpack(self.font) end
 function M:SetText(s) self.text = s end
 function M:GetText() return self.text end
@@ -136,15 +147,38 @@ base:CreateWindow()
 base.window:Show()
 local click = base.slotButtons[13]:GetAttribute("*macrotext1")
 local function Load(name, file) assert(loadfile(name .. "/" .. file .. ".lua"))(name) end
+local registeredID
 local globalFont = "EUI-global-font.ttf"
 EllesmereUI = {
     GetFontPath = function() return globalFont end, GetFontOutlineFlag = function() return "" end,
-    RegisterPlugin = function(_, spec) EllesmereUI.plugin = spec; return true end,
-    OpenPlugin = function() EllesmereUI.open = true; return true end,
+    RegisterPlugin = function(id, spec)
+        assert(#id <= 40 and id:match("^%a[%w_%-]*$"), "Invalid EllesmereUI plugin ID: " .. id)
+        registeredID, EllesmereUI.plugin = id, spec
+        return true
+    end,
+    OpenPlugin = function(id, key)
+        assert(id == registeredID and key == "Appearance")
+        EllesmereUI.open = true
+        return true
+    end,
+    GetPluginModuleKey = function(id, key)
+        assert(id == registeredID and key == "Appearance")
+        return "plugin:" .. id .. ":" .. key
+    end,
 }
 local W = {}
 EllesmereUI.Widgets = W
 for _, name in ipairs({ "Toggle", "Dropdown", "Slider", "WideButton" }) do W[name] = function() return {}, 40 end end
+if not legacy then
+    EllesmereUI.CurrentFontPath = function(path)
+        assert(path == euiFontDir .. "Expressway.TTF")
+        return euiFontDir .. euiFilename
+    end
+end
+if euiDisabled then
+    assert(mode == "standalone", "The companion requires an enabled EllesmereUI")
+    EllesmereUI = nil
+end
 if mode ~= "eui" and mode ~= "reverse" then
     Load("ForeverTrinketMenu-Extended-settings", "Core"); Load("ForeverTrinketMenu-Extended-settings", "Options")
 end
@@ -164,8 +198,10 @@ S.Set("fontSize", 17)
 S.Set("barGap", 9)
 S.Set("listGap", 7)
 local button = base.slotButtons[13]
-local expectedFont = provider == "none" and "FRIZQT__.TTF" or "Expressway.TTF"
-assert(button.timeText.font[1]:find(expectedFont, 1, true) and button.timeText.font[2] == 17)
+local expectedFont = euiInstalled and euiFontDir .. euiFilename
+    or provider == "Details" and "Interface\\AddOns\\Details\\fonts\\Expressway.TTF"
+    or "Fonts\\FRIZQT__.TTF"
+assert(button.timeText.font[1] == expectedFont and button.timeText.font[2] == 17, "Wrong trinket font")
 base:SetSkin("flat")
 base:SetBarBorder("none")
 base:ApplyScale()
@@ -337,7 +373,7 @@ if S.OpenStandalone then
 else
     assert(EllesmereUI.open)
 end
-for _, label in ipairs({button.timeText, button.hotkey, menu.buttons[1].rankText, base.pinned.buttons[1].slotText}) do
+for _, label in ipairs({button.cooldown:GetCountdownFontString(), button.hotkey, menu.buttons[1].rankText, base.pinned.buttons[1].slotText}) do
     assert(label.font[3] == "OUTLINE" and table.concat(label.textColor, ",") == "1,1,1,1")
 end
 -- Drive both equipped trinkets through a real ready transition in the base addon.
