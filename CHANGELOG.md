@@ -1,3 +1,8 @@
+# 1.2.8
+
+- Move the Extended settings button to the top right of the Trinket Menu options window so the search box stays accessible.
+- Shorten the label to Extended when the full text would overlap the window title.
+
 # 1.2.7
 
 - Restore the Trinket Menu appearance page in EllesmereUI.

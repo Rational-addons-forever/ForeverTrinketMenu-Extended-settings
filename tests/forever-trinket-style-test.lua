@@ -327,6 +327,12 @@ if S.OpenStandalone then
 end
 -- Use the original toggle method with an existing options window.
 base.options = frame(UIParent)
+base.options:SetWidth(500)
+base.options.title = frame(base.options)
+base.options.title:SetWidth(146)
+function base.options.title:GetStringWidth() return self:GetWidth() end
+function M:GetFontString() return self end
+function M:GetUnboundedStringWidth() return self.text == "Extended settings" and 112 or 62 end
 base.options.panelList = frame(base.options)
 base:ToggleOptions()
 base:OpenOptions()
@@ -337,6 +343,18 @@ for _, obj in ipairs(objects) do
     end
 end
 assert(count == 1, "Expected one settings button after reopening")
+local point, parent, relative, x, y = entry:GetPoint()
+assert(point == "TOPRIGHT" and parent == base.options and relative == "TOPRIGHT")
+assert(x <= -34 and y - entry:GetHeight() > -36, "Button overlaps close control or tabs")
+assert(500 + x - entry:GetWidth() >= 250 + 73 + 6, "Button overlaps the title")
+base.options.title:SetWidth(190)
+base:ToggleOptions()
+base:OpenOptions()
+assert(entry.text == "Extended" and 500 + x - entry:GetWidth() >= 250 + 95 + 6)
+base.options.title:SetWidth(146)
+base:ToggleOptions()
+base:OpenOptions()
+assert(entry.text == "Extended settings")
 local toggle = assert(S.popupCheck, "Missing popup switch in native List settings")
 base:ShowItemMenu(button, 13)
 toggle:SetChecked(true)

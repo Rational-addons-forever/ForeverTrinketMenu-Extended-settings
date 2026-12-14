@@ -299,9 +299,26 @@ function S.Refresh()
 end
 
 local settingsButton
+local closeInset = 34
+local function FitSettingsButton()
+    local options = base.options
+    if not settingsButton then return end
+    -- The centered title changes width with the selected language.
+    local available = (options:GetWidth() - options.title:GetStringWidth()) / 2 - closeInset - 6
+    settingsButton:SetText("Extended settings")
+    local label = settingsButton:GetFontString()
+    local width = math.ceil(label:GetUnboundedStringWidth()) + 16
+    if width > available then
+        settingsButton:SetText("Extended")
+        width = math.ceil(label:GetUnboundedStringWidth()) + 16
+    end
+    settingsButton:SetWidth(width)
+end
+
 local function AddSettingsButton()
     local options = base.options
-    if not options or settingsButton then return end
+    if not options then return end
+    if settingsButton then return FitSettingsButton() end
     if options.panelList then
         local check = CreateFrame("CheckButton", nil, options.panelList, "UICheckButtonTemplate")
         check:SetPoint("TOPRIGHT", options.panelList, "TOPRIGHT", -175, 1)
@@ -315,8 +332,8 @@ local function AddSettingsButton()
     end
     settingsButton = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
     settingsButton:SetSize(136, 22)
-    settingsButton:SetPoint("TOPLEFT", options, "TOPLEFT", 14, -8)
-    settingsButton:SetText("Extended settings")
+    settingsButton:SetPoint("TOPRIGHT", options, "TOPRIGHT", -closeInset, -8)
+    FitSettingsButton()
     settingsButton:SetScript("OnClick", function()
         if S.OpenStandalone then
             S.OpenStandalone()
@@ -355,6 +372,7 @@ events:SetScript("OnEvent", function(_, event)
     end
     hooksecurefunc(base, "StyleButtonText", function(_, button) S.StyleButton(button) end)
     hooksecurefunc(base, "StyleFontString", function(_, text) S.StyleText(text) end)
+    if base.UpdateOptionsText then hooksecurefunc(base, "UpdateOptionsText", FitSettingsButton) end
     hooksecurefunc(base, "ToggleOptions", AddSettingsButton)
     AddSettingsButton()
     -- The center alert can also be previewed. The slot flash starts separately in UpdateCooldowns.
